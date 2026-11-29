@@ -20,6 +20,8 @@ class GejalaCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final angka = rule.kode.replaceAll(RegExp(r'\D'), '');
+    final nomor = angka.isEmpty ? rule.kode : angka.padLeft(2, '0');
 
     return Card(
       child: Padding(
@@ -27,42 +29,70 @@ class GejalaCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              rule.kode,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: cs.primary,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.5,
-              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: cs.primary.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    nomor,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: cs.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    rule.pernyataan,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontSize: 15,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 6),
-            Text(rule.pernyataan, style: theme.textTheme.titleMedium),
             const SizedBox(height: 14),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: pilihan.map((p) {
                 final aktif = (p.nilai - nilaiTerpilih).abs() < 0.001;
-                return ChoiceChip(
-                  label: Text(
-                    p.label,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: aktif ? cs.onPrimary : cs.onSurface,
+                return AnimatedScale(
+                  scale: aktif ? 1.03 : 1.0,
+                  duration: const Duration(milliseconds: 160),
+                  curve: Curves.easeOut,
+                  child: ChoiceChip(
+                    label: Text(
+                      p.label,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight:
+                            aktif ? FontWeight.w600 : FontWeight.w400,
+                        color: aktif ? cs.onPrimary : cs.onSurface,
+                      ),
                     ),
+                    selected: aktif,
+                    showCheckmark: false,
+                    selectedColor: cs.primary,
+                    backgroundColor: cs.surface,
+                    side: BorderSide(
+                      color: aktif ? cs.primary : cs.outline,
+                      width: 1,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    onSelected: (_) => onChanged(p.nilai),
                   ),
-                  selected: aktif,
-                  showCheckmark: false,
-                  selectedColor: cs.primary,
-                  backgroundColor: Colors.transparent,
-                  side: BorderSide(
-                    color: aktif ? cs.primary : cs.outline,
-                    width: 1,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  onSelected: (_) => onChanged(p.nilai),
                 );
               }).toList(),
             ),

@@ -1,32 +1,55 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:pakar_mesin_avanza_k3/main.dart';
+import 'package:pakar_mesin_avanza_k3/data/knowledge_base_k3.dart';
+import 'package:pakar_mesin_avanza_k3/models/pakar_model.dart';
+import 'package:pakar_mesin_avanza_k3/theme/app_theme.dart';
+import 'package:pakar_mesin_avanza_k3/widgets/gejala_card.dart';
+import 'package:pakar_mesin_avanza_k3/widgets/section_header.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-     await tester.pumpWidget(
-      const PakarMesinApp(modeAwal: ThemeMode.light),
+  testWidgets('GejalaCard menampilkan nomor dan pilihan keyakinan',
+      (WidgetTester tester) async {
+    const rule = GejalaRule(
+      kode: 'R01',
+      pernyataan: 'Mesin sulit dihidupkan saat pagi hari.',
+      cfPakar: 0.5,
+      saran: 'Periksa aki dan busi.',
     );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: const Scaffold(
+          body: GejalaCard(
+            rule: rule,
+            pilihan: kPilihanKeyakinan,
+            nilaiTerpilih: 0.0,
+            onChanged: _tidakAksi,
+          ),
+        ),
+      ),
+    );
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(find.text('01'), findsOneWidget);
+    expect(find.text('Mesin sulit dihidupkan saat pagi hari.'), findsOneWidget);
+    expect(find.text('Sangat yakin'), findsOneWidget);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('SectionHeader menampilkan judul dan trailing',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: const Scaffold(
+          body: SectionHeader(judul: 'Daftar gejala', trailing: Text('8')),
+        ),
+      ),
+    );
+
+    expect(find.text('Daftar gejala'), findsOneWidget);
+    expect(find.text('8'), findsOneWidget);
   });
 }
+
+void _tidakAksi(double _) {}

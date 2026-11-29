@@ -17,6 +17,22 @@ class AppTheme {
   static const _dBorder = Color(0xFF3A3E46);
   static const _dAccent = Color(0xFF2DD4BF);
 
+  // Warna status hasil (hanya untuk tampilan)
+  static const _lSehat = Color(0xFF2E7D32);
+  static const _lWaspada = Color(0xFFB26A00);
+  static const _lRisiko = Color(0xFFC5372F);
+  static const _dSehat = Color(0xFF81C784);
+  static const _dWaspada = Color(0xFFFFB74D);
+  static const _dRisiko = Color(0xFFEF9A9A);
+
+  /// Warna indikator kesehatan berdasarkan persentase (visual saja).
+  static Color warnaKesehatan(BuildContext context, double persen) {
+    final gelap = Theme.of(context).brightness == Brightness.dark;
+    if (persen >= 70) return gelap ? _dSehat : _lSehat;
+    if (persen >= 40) return gelap ? _dWaspada : _lWaspada;
+    return gelap ? _dRisiko : _lRisiko;
+  }
+
   static ThemeData get lightTheme => _build(
         brightness: Brightness.light,
         bg: _lBg,
@@ -92,6 +108,7 @@ class AppTheme {
       ),
       cardTheme: CardThemeData(
         color: surface,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
@@ -142,6 +159,21 @@ class AppTheme {
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: accent,
         linearTrackColor: border,
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: Colors.transparent,
+        selectedColor: accent.withValues(alpha: 0.12),
+        disabledColor: border.withValues(alpha: 0.5),
+        checkmarkColor: onAccent,
+        side: BorderSide(color: border, width: 1),
+        labelStyle: TextStyle(fontSize: 13, color: text),
+        secondaryLabelStyle: TextStyle(
+          fontSize: 13,
+          color: accent,
+          fontWeight: FontWeight.w600,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        shape: RoundedRectangleBorder(borderRadius: radius),
       ),
     );
   }
